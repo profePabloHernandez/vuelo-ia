@@ -308,6 +308,8 @@ body.modo-pantalla::before{display:none}
 .pan-crono{position:absolute;right:2em;bottom:1.6em;z-index:5;background:var(--surface);border:3px solid var(--line);border-radius:12px;padding:.4em 1em;text-align:center}
 .pan-crono small{display:block;font-family:var(--f-mono);font-size:.85em;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .pan-crono span{font-family:var(--f-mono);font-size:3em;font-weight:600;font-variant-numeric:tabular-nums}
+.pan-crono .cr-n{display:block;font-family:var(--f-mono);font-size:1.25em;font-weight:600;border-top:2px solid var(--line);margin-top:.3em;padding-top:.3em;color:var(--ink,inherit)}
+.pan-crono .cr-n:empty{display:none}
 .pan-crono.poco{border-color:var(--o0);color:var(--o0)}
 .pan-crono.fin{animation:parpadeo 1s steps(2) infinite}
 @keyframes parpadeo{50%{opacity:.35}}
@@ -592,6 +594,7 @@ body.quieto .pan-paso{opacity:0}
       <div class="caja">
         <span class="et">Cronómetro</span>
         <div class="ad-crono" id="adCronoTx">3:00</div>
+        <p class="nota" id="adCronoN" style="text-align:center;font-weight:600;margin:0"></p>
         <div class="ad-fila">
           <button type="button" class="btn" id="adC3">▶ 3:00</button>
           <button type="button" class="btn" id="adC25">▶ 2:30</button>
@@ -665,7 +668,7 @@ body.quieto .pan-paso{opacity:0}
     <p class="desp-frase">La IA genera.<br>Usted verifica y decide.<small id="despN"></small></p>
   </div>
   <div class="pan-clave" id="panClave" hidden><div><small>Código de abordaje</small><b id="panClaveTx"></b><p>Escríbalo en su celular para pasar a la puerta de abordaje</p></div></div>
-  <div class="pan-crono" id="panCrono" hidden><small>Tiempo para votar</small><span id="panCronoTx">3:00</span></div>
+  <div class="pan-crono" id="panCrono" hidden><small>Tiempo para votar</small><span id="panCronoTx">3:00</span><b class="cr-n" id="panCronoN"></b></div>
   <div class="pan-golpe" id="panGolpe" hidden><div class="escena" id="escenaGolpe"></div></div>
   <div class="pan-paso" id="panPaso"></div>
   <div class="pan-ayuda" id="panAyuda">→ o control de diapositivas: siguiente paso · ← paso anterior · F pantalla completa · 1 QR · 2 check-in · 3 grupos · 4 condiciones · 5 despegue · M mano alzada · P código · G guía · C cronómetro · T tema</div>
@@ -1164,11 +1167,14 @@ $("adAbrir").addEventListener("click",function(){
   $("adAbrirAviso").hidden=!!w;
   if(!w)$("adAbrirAviso").textContent="El navegador no abrió la ventana. Abra una pestaña nueva con esta dirección: "+url;
 });
+/* el panel también cuenta respuestas mientras corre el cronómetro */
+setInterval(function(){if(!$("p-admin").hidden&&P.cVer){traer().then(function(d){DATOS=d},function(){})}},4000);
 function probarConexion(){
   if(SIN_HOJA){$("adCon").textContent="✕ Falta conectar la hoja: pegue el enlace /exec en la línea CONFIG del index.html. Mientras tanto se ven datos de ejemplo y no se guarda nada.";$("adCon").className="conexion mal";$("adConts").textContent="";return}
   if(!EN_VIVO){$("adCon").textContent="Copia de revisión: se ven datos de ejemplo y no se guarda nada.";$("adCon").className="conexion";$("adConts").textContent="";return}
   $("adCon").textContent="Revisando…";$("adCon").className="conexion";
   traer().then(function(d){
+    DATOS=d;
     $("adCon").textContent="✓ Conectada con la hoja (pestaña «Vuelo»)";$("adCon").className="conexion ok";
     $("adConts").textContent="Check-in: "+d.n1+" personas · Abordaje: "+d.n2+" · Condiciones: "+d.condiciones.length+(d.n>0?". Si son datos de prueba, borre esas filas en la hoja antes de la sesión (deje la fila de títulos).":"");
   },function(){
@@ -1228,7 +1234,7 @@ function equipaje(l){
 }
 function pintarDatos(){
   var d=DATOS;
-  if(P.vista==="qr"){$("pnQrN").textContent=d&&d.n1&&!d.ejemplo?d.n1+(d.n1===1?" persona ya votó":" personas ya votaron"):"";return}
+  if(P.vista==="qr"){$("pnQrN").textContent=d&&d.n1&&!d.ejemplo&&!P.cVer?d.n1+(d.n1===1?" persona ya votó":" personas ya votaron"):"";return}
   if(P.vista==="muro"){
     $("muroEj").hidden=!(d&&d.ejemplo);
     var l=d?d.condiciones:[];
@@ -1293,7 +1299,16 @@ function pintarCrono(){
   $("panCronoTx").textContent=txtCrono(r);
   $("panCrono").classList.toggle("poco",P.cVer&&r<=30000);
   $("panCrono").classList.toggle("fin",P.cVer&&r<=0);
-  if(!$("p-admin").hidden){$("adCronoTx").textContent=P.cVer?txtCrono(r):"—"}
+  var tn=P.cVer?txtResp():"";
+  if($("panCronoN").textContent!==tn)$("panCronoN").textContent=tn;
+  if(!$("p-admin").hidden){$("adCronoTx").textContent=P.cVer?txtCrono(r):"—";$("adCronoN").textContent=tn}
+}
+/* respuestas recibidas mientras corre el cronómetro: check-in cuenta la ronda 1; con el código, la ronda 2 contra la 1 */
+function txtResp(){
+  var d=DATOS;if(!d)return "";
+  var n1=d.n1|0,n2=d.n2|0;
+  if(P.clave)return n2+" de "+n1+" "+(n1===1?"respuesta":"respuestas");
+  return n1+" "+(n1===1?"respuesta":"respuestas");
 }
 setInterval(function(){if(!$("p-pantalla").hidden||!$("p-admin").hidden){leerP();pintarCrono()}},250);
 document.addEventListener("keydown",function(ev){
