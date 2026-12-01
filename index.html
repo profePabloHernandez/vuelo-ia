@@ -321,9 +321,9 @@ body.quieto #p-pantalla{cursor:none}
 /* sala de abordaje */
 .escena{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--pared)}
 .escena svg{display:block;width:100%;height:auto}
-.sala .mazo{transform:translateY(-12px)}
+.sala .mazo{transform:translateY(-4px)}
 .escena.golpe .mazo{animation:golpe .55s ease-in}
-@keyframes golpe{0%{transform:translateY(-12px)}22%{transform:translateY(-20px)}45%{transform:translateY(1px)}55%{transform:translateY(0)}100%{transform:translateY(-12px)}}
+@keyframes golpe{0%{transform:translateY(-4px)}22%{transform:translateY(-14px)}45%{transform:translateY(1px)}55%{transform:translateY(0)}100%{transform:translateY(-4px)}}
 .sala .pase{opacity:0}
 .escena.golpe .pase,.escena.v0 .pase,.escena.v1 .pase,.escena.v2 .pase{opacity:1}
 .sala .avion-v{animation:flota 6s ease-in-out infinite}
@@ -450,7 +450,7 @@ body.quieto .pan-paso{opacity:0}
   <span class="eyebrow">Check-in terminado</span>
   <h2 tabindex="-1">Su check-in quedó registrado</h2>
   <div class="caja">
-    <span class="et">Revise su check-in · toque un caso para cambiarlo</span>
+    <span class="et">Su check-in · enviado</span>
     <div class="mis" id="misR1"></div>
     <span class="estado-envio" id="envio2" aria-live="polite"></span>
   </div>
@@ -484,6 +484,7 @@ body.quieto .pan-paso{opacity:0}
   <div class="caso" id="pasCaso" aria-live="polite"></div>
   <div class="cabina" id="cabina" role="group" aria-label="Asientos por grupo"></div>
   <button type="button" class="btn" id="bAbordar" disabled>Confirmar abordaje</button>
+  <p class="nota">Al confirmar, su abordaje queda enviado y ya no se puede cambiar.</p>
   <span class="estado-envio" id="envio4" aria-live="polite"></span>
 </section>
 
@@ -502,10 +503,10 @@ body.quieto .pan-paso{opacity:0}
   <button type="button" class="btn" id="bRetro" disabled>Ver las respuestas esperadas</button>
   <p class="nota" id="notaRetro">Conteste la pregunta de arriba para ver las respuestas esperadas.</p>
   <div class="caja">
-    <span class="et">Revise su abordaje · toque un caso para cambiarlo de asiento</span>
+    <span class="et">Su abordaje · enviado</span>
     <div class="mis" id="misComp"></div>
     <button type="button" class="link" id="bCambiarR2">Volver al mapa de asientos</button>
-    <p class="nota" id="notaCerrado" hidden>Ya vio las respuestas esperadas, así que su abordaje quedó cerrado.</p>
+    <p class="nota" id="notaCerrado" hidden>Su abordaje ya se envió y no se puede cambiar.</p>
   </div>
 </section>
 
@@ -876,8 +877,8 @@ function pintarCaso(){
   pintarOps();
   for(var o=0;o<4;o++)$("op"+o).setAttribute("aria-pressed",String(r[i]===o));
   Array.prototype.forEach.call($("pasos").children,function(s,k){s.classList.toggle("si",k<=i)});
-  $("bAtras").hidden=i===0||!!S.editando;
-  $("bRevisar").hidden=!r.some(function(x){return x!==null&&x!==undefined});
+  $("bAtras").hidden=true; /* cada respuesta se envía al tocarla */
+  $("bRevisar").hidden=true; /* lo enviado ya no se cambia */
   if(r[i]===null||r[i]===undefined)calmar($("escena"));else{var e=$("escena");calmar(e);e.classList.add("v"+reac(r[i]))}
   $("avance").hidden=false;$("avance").textContent=(ronda()===2?"Abordaje ":"Check-in ")+(i+1)+"/4";
   try{$("casoTx").focus({preventScroll:true})}catch(e){}
@@ -919,8 +920,7 @@ function verEspera(){
   ir("p-espera");$("avance").hidden=false;$("avance").textContent="Check-in ✓";
   var faltan=S.r1.filter(function(x){return x===null||x===undefined}).length;
   $("p-espera").querySelector("h2").textContent=faltan?"Le falta"+(faltan===1?" 1 caso":"n "+faltan+" casos")+" del check-in":"Su check-in quedó registrado";
-  $("misR1").innerHTML=CASOS.map(function(c,i){return '<button type="button" class="mi" data-i="'+i+'" style="flex-direction:column;align-items:flex-start"><span class="t">'+(i+1)+'. '+esc(c.c)+'</span><span class="cambio">'+chip(S.r1[i])+'<span class="edit">✎ Cambiar</span></span></button>'}).join("");
-  Array.prototype.forEach.call($("misR1").querySelectorAll(".mi"),function(b){b.addEventListener("click",function(){editar("r1",+this.getAttribute("data-i"))})});
+  $("misR1").innerHTML=CASOS.map(function(c,i){return '<div class="mi" style="flex-direction:column;align-items:flex-start;cursor:default"><span class="t">'+(i+1)+'. '+esc(c.c)+'</span><span class="cambio">'+chip(S.r1[i])+'</span></div>'}).join("")+'<p class="nota" style="margin:.4em 0 0">Sus respuestas ya se enviaron y no se pueden cambiar.</p>';
 }
 function abrirR2(){
   var v=$("iClave").value;
@@ -959,11 +959,11 @@ function sentar(g){
   if(sel===null){if(j>=0){sel=j;pintarAsientos()}return}
   if(j===sel)return;
   if(j>=0)S.r2[j]=(S.r2[sel]===undefined?null:S.r2[sel]); /* intercambian lugares */
-  S.r2[sel]=g;save();enviar();toc();
+  S.r2[sel]=g;save();toc(); /* se envía al confirmar */
   if(navigator.vibrate){try{navigator.vibrate(30)}catch(e){}}
   sel=libreSig();pintarAsientos(g);
 }
-$("bAbordar").addEventListener("click",function(){if(libreSig()!==null)return;S.fase="cond";save();verCond()});
+$("bAbordar").addEventListener("click",function(){if(libreSig()!==null)return;S.fase="cond";save();enviar();verCond()});
 $("iClave").addEventListener("keydown",function(e){if(e.key==="Enter")abrirR2()});
 
 function lista(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1]}
@@ -1003,23 +1003,21 @@ function verFin(){ir("p-fin");$("avance").hidden=false;$("avance").textContent="
 function verCond(){
   ir("p-cond");$("avance").hidden=false;$("avance").textContent="Abordaje ✓";
   $("misComp").innerHTML=CASOS.map(function(c,i){
-    return '<button type="button" class="mi" data-i="'+i+'" style="flex-direction:column;align-items:flex-start"><span class="t">'+(i+1)+'. '+esc(c.c)+'</span><span class="cambio">'+chip(S.r1[i])+'<span class="flecha">→</span>'+chipG(S.r2[i])+'<span class="edit">✎ Cambiar grupo</span></span></button>';
+    return '<div class="mi" style="flex-direction:column;align-items:flex-start;cursor:default"><span class="t">'+(i+1)+'. '+esc(c.c)+'</span><span class="cambio">'+chip(S.r1[i])+'<span class="flecha">→</span>'+chipG(S.r2[i])+'</span></div>';
   }).join("");
-  Array.prototype.forEach.call($("misComp").querySelectorAll(".mi"),function(b){
-    if(S.retro){b.style.cursor="default";var e=b.querySelector(".edit");if(e)e.remove();return}
-    b.addEventListener("click",function(){verAsientos(+this.getAttribute("data-i"))})});
-  $("bCambiarR2").hidden=!!S.retro;$("notaCerrado").hidden=!S.retro;
-  $("p-cond").querySelector(".et").textContent=S.retro?"Su abordaje":"Revise su abordaje · toque un caso para cambiarlo de asiento";
+  $("bCambiarR2").hidden=true;$("notaCerrado").hidden=false;
   $("cambioTit").textContent="Del mostrador a la puerta";
   $("iCond").value=S.cond||"";$("eCond").textContent="";
-  $("bRetro").disabled=!S.cond;$("notaRetro").hidden=!!S.cond;$("bCond").textContent=S.cond?"Actualizar mi condición":"Enviar mi condición";
+  $("bRetro").disabled=!S.cond;$("notaRetro").hidden=!!S.cond;condCerrada();
 }
+function condCerrada(){var c=!!S.cond;$("iCond").readOnly=c;$("bCond").disabled=c;$("bCond").textContent=c?"Condición enviada ✓":"Enviar mi condición"}
 $("bCambiarR2").addEventListener("click",function(){S.editando=false;verAsientos(0)});
 $("bCond").addEventListener("click",function(){
   var v=$("iCond").value.trim().slice(0,300);
+  if(S.cond)return;
   if(v.length<4){$("eCond").textContent="Escriba su condición, aunque sea corta.";try{$("iCond").focus()}catch(e){}return}
   S.cond=v;save();enviar();$("eCond").textContent="";
-  $("bRetro").disabled=false;$("notaRetro").hidden=true;$("bCond").textContent="Actualizar mi condición";
+  $("bRetro").disabled=false;$("notaRetro").hidden=true;condCerrada();
   try{$("bRetro").scrollIntoView({block:"center",behavior:MOV?"smooth":"auto"})}catch(e){}
 });
 $("bVolverCond").addEventListener("click",function(){S.fase="cond";save();verCond()});
@@ -1038,7 +1036,7 @@ function arrancarCelular(){
   else ir("p-inicio");
   /* lo que no alcanzó a enviarse antes de recargar */
   var cuerpo=JSON.stringify({app:"vuelo",id:S.id,tipo:S.tipo,r1:cadena(S.r1),r2:cadena(S.r2),condicion:S.cond});
-  if(S.fase!=="inicio"&&S.enviado!==cuerpo)enviar();
+  if(S.fase!=="inicio"&&S.fase!=="r2"&&S.enviado!==cuerpo)enviar(); /* en el mapa de asientos se envía solo al confirmar */
 }
 
 /* ===================== FACILITADOR ===================== */
