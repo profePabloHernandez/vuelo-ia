@@ -567,11 +567,10 @@ body.quieto .pan-paso{opacity:0}
           <button type="button" id="vComp" data-v="grupos" aria-pressed="false">3 · Grupos de abordaje</button>
           <button type="button" id="vMuro" data-v="muro" aria-pressed="false">4 · Equipaje (condiciones)</button>
           <button type="button" id="vDesp" data-v="despegue" aria-pressed="false">5 · Despegue</button>
-          <button type="button" id="vPreg" data-v="preg" aria-pressed="false">Preguntas en pantalla (tecla Q)</button>
           <button type="button" id="vCasos" data-v="casos" aria-pressed="false">Plan B · Votar a mano alzada</button>
           <button type="button" id="vRef" aria-pressed="false">Mostrar la referencia de la guía</button>
         </div>
-        <p class="nota">«Preguntas en pantalla» muestra los 4 casos y las opciones mientras la sala responde; el cronómetro y el conteo siguen corriendo. Con el código de abordaje, muestra los 4 grupos y el código en una esquina. Vuelva con «1 · Bienvenida y QR». «Plan B» proyecta los cuatro casos para votar levantando la mano si los celulares no cargan. «Referencia de la guía» agrega, en las vistas 2 y 3, qué dice la guía UNESCO-UNEVOC de cada caso: úsela después de comentar, no antes.</p>
+        <p class="nota">«Plan B» proyecta los cuatro casos para votar levantando la mano si los celulares no cargan. «Referencia de la guía» agrega, en las vistas 2 y 3, qué dice la guía UNESCO-UNEVOC de cada caso: úsela después de comentar, no antes.</p>
       </div>
       <div class="caja">
         <span class="et">Conexión con la hoja de Google</span>
@@ -624,7 +623,7 @@ body.quieto .pan-paso{opacity:0}
       </div>
       <details class="caja">
         <summary class="et">Atajos de teclado en la pantalla</summary>
-        <p class="nota">En la ventana de proyección: → , espacio o Av Pág avanzan un paso · ← o Re Pág retroceden · 1 a 5 cambian de vista · Q preguntas en pantalla · M mano alzada (plan B) · P código de abordaje · G referencia de la guía · C cronómetro de 3:00 · T tema · F pantalla completa.</p>
+        <p class="nota">En la ventana de proyección: → , espacio o Av Pág avanzan un paso · ← o Re Pág retroceden · 1 a 5 cambian de vista · M mano alzada (plan B) · P código de abordaje · G referencia de la guía · C cronómetro de 3:00 · T tema · F pantalla completa.</p>
       </details>
       <div class="caja">
         <span class="et">Reiniciar para probar</span>
@@ -686,7 +685,7 @@ body.quieto .pan-paso{opacity:0}
   <div class="pan-crono" id="panCrono" hidden><small>Tiempo para votar</small><span id="panCronoTx">3:00</span><b class="cr-n" id="panCronoN"></b></div>
   <div class="pan-golpe" id="panGolpe" hidden><div class="escena" id="escenaGolpe"></div></div>
   <div class="pan-paso" id="panPaso"></div>
-  <div class="pan-ayuda" id="panAyuda">→ o control de diapositivas: siguiente paso · ← paso anterior · F pantalla completa · 1 QR · 2 check-in · 3 grupos · 4 condiciones · 5 despegue · Q preguntas · M mano alzada · P código · G guía · C cronómetro · T tema</div>
+  <div class="pan-ayuda" id="panAyuda">→ o control de diapositivas: siguiente paso · ← paso anterior · F pantalla completa · 1 QR · 2 check-in · 3 grupos · 4 condiciones · 5 despegue · M mano alzada · P código · G guía · C cronómetro · T tema</div>
 </section>
 <button type="button" class="link" id="bReiniciar0" hidden style="margin-top:28px">↺ Reiniciar la prueba (solo aparece en la copia de revisión)</button>
 </main>
@@ -1100,13 +1099,14 @@ var PASOS=[
   {n:"Bienvenida y QR",f:function(){P.vista="qr";P.clave=false;P.ref=false;P.cVer=false;P.cFin=0}},
   {n:"Check-in · preguntas y cronómetro 3:00",f:function(){P.vista="preg";P.clave=false;P.ref=false;seguir(1,CRONO3)}},
   {n:"Resultados del check-in",f:function(){P.vista="r1";P.clave=false;P.ref=false;P.cVer=false;P.cFin=0}},
-  {n:"Código de abordaje y votación final · 2:30",f:function(){P.vista="qr";P.clave=true;P.ref=false;seguir(3,CRONO25)}},
+  {n:"Código de abordaje · cronómetro 2:30",f:function(){P.vista="qr";P.clave=true;P.ref=false;seguir(3,CRONO25)}},
+  {n:"Abordaje · preguntas (el cronómetro sigue)",f:function(){P.vista="preg";P.clave=true;P.ref=false;seguir(3,CRONO25)}},
   {n:"Grupos de abordaje",f:function(){P.vista="grupos";P.clave=false;P.ref=false;P.cVer=false;P.cFin=0}},
   {n:"Lo que dice la guía de cada caso",f:function(){P.vista="grupos";P.clave=false;P.ref=true;P.cVer=false;P.cFin=0}},
   {n:"Equipaje de la sala: sus condiciones (opcional)",f:function(){P.vista="muro";P.clave=false;P.ref=false;P.cVer=false;P.cFin=0}},
   {n:"Despegue",f:function(){P.vista="despegue";P.clave=false;P.ref=false;P.cVer=false;P.cFin=0}}
 ];
-function irPaso(n){cambiar(function(){if(P.cVer&&(P.paso===1||P.paso===3))P.guardado[P.paso]=restante();P.paso=Math.max(0,Math.min(PASOS.length-1,n));PASOS[P.paso].f()})}
+function irPaso(n){cambiar(function(){if(P.cVer&&(P.paso===1||P.paso===3||P.paso===4))P.guardado[P.paso===4?3:P.paso]=restante();P.paso=Math.max(0,Math.min(PASOS.length-1,n));PASOS[P.paso].f()})}
 function pasoSig(){leerP();irPaso(P.paso+1)}
 function pasoAnt(){leerP();irPaso(P.paso-1)}
 function txtPaso(){return "Paso "+(P.paso+1)+" de "+PASOS.length+": "+PASOS[P.paso].n}
@@ -1142,7 +1142,7 @@ function pintarAdmin(){
   $("adPaso").textContent=txtPaso();$("adPasoProx").textContent=txtProx();
   $("adPasoAtras").disabled=P.paso<=0;$("adPasoSig").disabled=P.paso>=PASOS.length-1;
   $("adEstado").textContent="En la pantalla: "+NOM_V[P.vista]+(P.clave?" + código de abordaje":"")+(P.ref?" + referencia de la guía":"");
-  ["vQr","vR1","vComp","vMuro","vDesp","vPreg","vCasos"].forEach(function(id){$(id).setAttribute("aria-pressed",String($(id).getAttribute("data-v")===P.vista))});
+  ["vQr","vR1","vComp","vMuro","vDesp","vCasos"].forEach(function(id){$(id).setAttribute("aria-pressed",String($(id).getAttribute("data-v")===P.vista))});
   $("vRef").setAttribute("aria-pressed",String(P.ref));
   $("adClave").textContent=CLAVE||"·····";
   $("adMostrar").textContent=P.clave?"Ocultar código de abordaje":"Mostrar código de abordaje";
@@ -1150,7 +1150,7 @@ function pintarAdmin(){
   $("adCronoTx").textContent=P.cVer?txtCrono(restante()):"—";
   $("adCPausa").textContent=P.cFin?"Pausar":"Continuar";$("adCPausa").disabled=!P.cVer||(!P.cFin&&P.cResto<=0);
 }
-["vQr","vR1","vComp","vMuro","vDesp","vPreg","vCasos"].forEach(function(id){$(id).addEventListener("click",function(){vista(this.getAttribute("data-v"))})});
+["vQr","vR1","vComp","vMuro","vDesp","vCasos"].forEach(function(id){$(id).addEventListener("click",function(){vista(this.getAttribute("data-v"))})});
 $("vRef").addEventListener("click",alternarRef);
 $("adPasoSig").addEventListener("click",pasoSig);
 $("adPasoAtras").addEventListener("click",pasoAnt);
@@ -1341,7 +1341,7 @@ document.addEventListener("keydown",function(ev){
   if(k==="arrowright"||k===" "||k==="pagedown"||k==="enter"){ev.preventDefault();pasoSig()}
   else if(k==="arrowleft"||k==="pageup"||k==="backspace"){ev.preventDefault();pasoAnt()}
   else if(k==="1")vista("qr");else if(k==="2")vista("r1");else if(k==="3")vista("grupos");else if(k==="4")vista("muro");else if(k==="5")vista("despegue");
-  else if(k==="m")vista("casos");else if(k==="q")vista("preg");else if(k==="p")alternarClave();else if(k==="g")alternarRef();
+  else if(k==="m")vista("casos");else if(k==="p")alternarClave();else if(k==="g")alternarRef();
   else if(k==="c"){leerP();if(P.cVer&&(P.cFin||P.cResto>0))cronoPausa();else crono(CRONO3)}
   else if(k==="t"){var oscuro=P.tema==="dark"||(P.tema==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);tema(oscuro?"light":"dark")}
   else if(k==="f"){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(function(){})}catch(e){}}
